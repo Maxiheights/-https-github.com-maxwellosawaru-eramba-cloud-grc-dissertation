@@ -1,0 +1,7 @@
+Risk_ID,Risk_Scenario,Domain,Inherent_Likelihood,Inherent_Impact,Inherent_Score,Mitigating_CCF_Controls,Residual_Likelihood,Residual_Impact,Residual_Score,Status,Risk_Owner
+RSK-01,Unauthorised Cloud Console Access via Compromised Admin Credentials,Cloud Infrastructure,4,4,16,CTL-IAM-01; CTL-IAM-04,1,4,4,Treated,Cloud Lead
+RSK-02,Leakage of Hardcoded API Tokens or AI Agent Secrets in Git Repositories,Application / DevSecOps,4,4,16,CTL-IAM-03; CTL-VUL-01,1,4,4,Treated,DevSecOps Lead
+RSK-03,Unencrypted Customer PII Exposure in Cloud Object Storage / RDS,Data Privacy (UK GDPR),4,5,20,CTL-DAT-01; CTL-DAT-02,1,4,4,Treated,Data Eng Lead
+RSK-04,Cloud Storage Bucket Misconfiguration / Infrastructure Drift,Cloud Infrastructure,4,4,16,CTL-CFG-01; CTL-DAT-01,1,4,4,Treated,SRE Lead
+RSK-05,Third-Party SaaS Sub-Processor Supply Chain Breach,Supply Chain (NIS Bill),3,5,15,CTL-SUP-01; CTL-SUP-02,2,3,6,Monitoring,Procurement / SecOps
+RSK-06,Delayed Incident Detection & Failure to Meet 24/72h Statutory Reporting,Resilience & Governance,4,4,16,CTL-DET-01; CTL-INC-01,1,4,4,Treated,Incident Commander

@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0.36
+    container_name: eramba-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME:-eramba_grc}
+      MYSQL_USER: ${DB_USER:-eramba_admin}
+      MYSQL_PASSWORD: ${DB_USER_PASSWORD}
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --innodb-buffer-pool-size=1G
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - eramba-internal
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: eramba-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    networks:
+      - eramba-internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  eramba:
+    image: ghcr.io/eramba/eramba:latest
+    container_name: eramba-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_DATABASE: ${DB_NAME:-eramba_grc}
+      DB_USERNAME: ${DB_USER:-eramba_admin}
+      DB_PASSWORD: ${DB_USER_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      PUBLIC_ADDRESS: ${PUBLIC_ADDRESS}
+      OAUTH2_INTROSPECTION_CLIENT_SECRET: ${OAUTH2_CLIENT_SECRET}
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - eramba_storage:/var/www/eramba/app/Upgrade
+      - eramba_documents:/var/www/eramba/app/webroot/files
+      - ./php-custom.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+    networks:
+      - eramba-internal
+
+  cron:
+    image: ghcr.io/eramba/eramba:latest
+    container_name: eramba-cron
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c", "while true; do /var/www/eramba/app/Console/cake cron run daily; sleep 86400; done"]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_DATABASE: ${DB_NAME:-eramba_grc}
+      DB_USERNAME: ${DB_USER:-eramba_admin}
+      DB_PASSWORD: ${DB_USER_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      PUBLIC_ADDRESS: ${PUBLIC_ADDRESS}
+    volumes:
+      - eramba_documents:/var/www/eramba/app/webroot/files
+      - ./php-custom.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+    networks:
+      - eramba-internal
+
+networks:
+  eramba-internal:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  eramba_storage:
+  eramba_documents:

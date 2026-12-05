@@ -1,0 +1,6 @@
+Metric_Name,Excel_Baseline_Value,Eramba_Engine_Value,Unit
+Control Records Maintained,40.0,20.0,Controls
+Audit Evidence Compilation Time,120.0,3.5,Minutes
+Manual Edits per Control Update,8.0,1.0,Edits
+Quarterly Board Pack Generation,48.0,0.07,Minutes
+Annual Software License Cost,150.0,0.0,GBP/Year
